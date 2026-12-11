@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[#F7FAFF] text-[#10213A] font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Accessible focus indicators */
+  :focus-visible {
+    @apply outline-none ring-2 ring-[#175CFF] ring-offset-2 ring-offset-white;
+  }
+}
+
+/* Tabular numerals for financial figures & price clocks */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #EDF4FF;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Animation utilities & Stagger delays */
+.animation-delay-100 {
+  animation-delay: 100ms;
+}
+.animation-delay-200 {
+  animation-delay: 200ms;
+}
+.animation-delay-300 {
+  animation-delay: 300ms;
+}
+.animation-delay-400 {
+  animation-delay: 400ms;
+}
+.animation-delay-500 {
+  animation-delay: 500ms;
+}
+.animation-delay-700 {
+  animation-delay: 700ms;
+}
+
+/* Modern Card interactive lift & glow */
+.interactive-card {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+}
+.interactive-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px -8px rgba(18, 59, 154, 0.12), 0 4px 12px -2px rgba(16, 33, 58, 0.04);
+}
+
+/* Shimmer button / badge overlay */
+.shimmer-effect {
+  background-size: 200% 100%;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Pause on hover for continuous tickers / marquees (WCAG 2.2.2 compliant) */
+.pause-on-hover:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle glassmorphism card */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(223, 232, 245, 0.8);
+}
+
+/* Glowing border highlights */
+.glow-on-hover {
+  position: relative;
+  overflow: hidden;
+}
+.glow-on-hover::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(23, 92, 255, 0.4), rgba(6, 182, 212, 0.2), transparent 70%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.glow-on-hover:hover::after {
+  opacity: 1;
+}
+
+/* Combined ambient motion for pill badges so multiple keyframes compose without overriding */
+@keyframes badgeFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+@keyframes badgeGlow {
+  0%, 100% {
+    box-shadow: 0 2px 8px -2px rgba(23, 92, 255, 0.12), 0 0 0 1px rgba(23, 92, 255, 0.04);
+  }
+  50% {
+    box-shadow: 0 6px 20px -3px rgba(23, 92, 255, 0.28), 0 0 12px 1px rgba(23, 92, 255, 0.14);
+  }
+}
+
+@keyframes badgeGradientFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.motion-badge-pill {
+  animation:
+    badgeFloat 3.4s ease-in-out infinite,
+    badgeGlow 3s ease-in-out infinite,
+    badgeGradientFlow 5s ease infinite;
+  will-change: transform, box-shadow, background-position;
+}
+
+/* View transitions support */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Accessibility: Respect Reduced Motion (Modern Web Guidance) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-float,
+  .animate-float-slow,
+  .animate-blob,
+  .animate-marquee,
+  .animate-pulse-glow,
+  .animate-sparkle-twinkle,
+  .motion-badge-pill {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .animate-badge-shimmer {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

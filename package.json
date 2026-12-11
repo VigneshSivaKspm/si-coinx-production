@@ -1,0 +1,32 @@
+{
+  "name": "si-coin-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n \"api,web\" -c \"blue,green\" \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "build:server": "npm run build -w packages/shared && npm run db:generate -w apps/api && npm run build -w apps/api",
+    "build": "npm run build:server && npm run build -w apps/web",
+    "vercel-build": "node scripts/vercel-build.mjs",
+    "db:push": "npm run db:push -w apps/api",
+    "test": "npm run test -w packages/shared && npm run test -w apps/api && npm run test -w apps/web",
+    "db:migrate": "npm run db:migrate -w apps/api",
+    "db:seed": "npm run db:seed -w apps/api",
+    "db:generate": "npm run db:generate -w apps/api",
+    "setup": "npm install && npm run build -w packages/shared && npm run db:generate -w apps/api && npm run db:migrate -w apps/api && npm run db:seed -w apps/api",
+    "mobile:start": "npm run start --prefix apps/mobile",
+    "mobile:typecheck": "npm run typecheck --prefix apps/mobile",
+    "mobile:test": "npm run test --prefix apps/mobile"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "dependencies": {
+    "@types/nodemailer": "^8.0.2",
+    "nodemailer": "^10.6.1"
+  }
+}
