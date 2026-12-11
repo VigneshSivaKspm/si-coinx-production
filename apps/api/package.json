@@ -9,8 +9,6 @@
     "start": "node dist/server.js",
     "test": "node --test dist/**/*.test.js || tsx test/api.test.ts",
     "db:generate": "prisma generate",
-    "db:migrate": "prisma db push",
-    "db:push": "prisma db push --skip-generate",
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
@@ -25,6 +23,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.18.3",
     "express-rate-limit": "^7.2.0",
+    "firebase-admin": "^14.6.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "qrcode": "^1.5.3",

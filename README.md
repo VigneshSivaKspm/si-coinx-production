@@ -30,15 +30,17 @@ Engineered with a **light-theme fintech visual identity** (`#175CFF` primary blu
 
 ## 🚀 Quick Start (Local Run)
 
-The API stores its data in PostgreSQL.
+The API stores its data in Firebase Firestore.
 
 ### 1. Prerequisites
 - **Node.js**: v18.0.0+ (Tested on v20.18.0)
 - **npm**: v9.0.0+
-- **PostgreSQL**: a hosted database (Neon, Supabase, Vercel Postgres) or `docker compose up -d`
+- **Firebase project** with Firestore enabled
 
 ### 2. Setup & Seed
-Set `DATABASE_URL` in `apps/api/.env` to your PostgreSQL connection string, then:
+In the Firebase console, open **Project settings → Service accounts → Generate new private key**. Save the file as
+`apps/api/service-account.json` (git ignores it) and add `GOOGLE_APPLICATION_CREDENTIALS="service-account.json"` to
+`apps/api/.env`, then:
 
 ```bash
 # Install dependencies
@@ -47,9 +49,8 @@ npm install
 # Build shared contracts and decimal engine
 npm run build -w packages/shared
 
-# Create the tables and apply seed data
+# Generate the data model types and load the starting data
 npm run db:generate -w apps/api
-npm run db:push
 npm run db:seed -w apps/api
 ```
 
@@ -69,11 +70,12 @@ Interactive Swagger API documentation is available at **[http://localhost:5000/a
 The website and the API deploy together as one Vercel project. `vercel.json` sends `/api/v1/*` to `api/server.js`.
 
 1. Set the project's **Root Directory** to the repository root (not `apps/web`).
-2. Under **Settings → Environment Variables**, add `DATABASE_URL`, `JWT_SECRET`, `COOKIE_SECRET`, `FIREBASE_PROJECT_ID`
-   and the `VITE_FIREBASE_*` values from `apps/web/.env.example`. Optional settings are listed in `.env.example`.
-3. Deploy. Production builds create or update the database tables; preview builds leave them untouched.
-4. For a new database, run the seed once from your machine with `DATABASE_URL` pointing at it:
-   `npm run db:seed -w apps/api`
+2. Under **Settings → Environment Variables**, add `FIREBASE_SERVICE_ACCOUNT` (the whole service account JSON file),
+   `JWT_SECRET`, `COOKIE_SECRET`, `FIREBASE_PROJECT_ID` and the `VITE_FIREBASE_*` values from `apps/web/.env.example`.
+   Optional settings are listed in `.env.example`.
+3. Publish `firestore.rules` (Firebase console → Firestore → Rules). It stops browsers and apps from reading the
+   server's data.
+4. Deploy. For a new database, run the seed once from your machine: `npm run db:seed -w apps/api`
 5. Check `https://<your-domain>/api/v1/public/health` reports `"database":"connected"`.
 
 Scheduled price changes only run on a long-running server (`npm run start -w apps/api`), not on Vercel.

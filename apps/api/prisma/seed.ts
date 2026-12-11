@@ -1,9 +1,7 @@
 import 'dotenv/config';
 import crypto from 'crypto';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../src/lib/prisma';
 import bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
 
 /** Cryptographically random password with upper, lower, digit and symbol. No look-alike or shell-special characters. */
 function generatePassword(length = 20): string {

@@ -14,7 +14,7 @@ import { moneyTransaction, WalletService } from './walletService';
 
 /** Unguessable key that lets the hosted payment page act for one order without a sign-in. */
 export function checkoutToken(buyOrderId: string): string {
-  const secret = process.env.JWT_SECRET || process.env.DATABASE_URL;
+  const secret = process.env.JWT_SECRET || process.env.FIREBASE_SERVICE_ACCOUNT;
   if (!secret) throw new Error('Set JWT_SECRET.');
   return crypto.createHmac('sha256', secret).update(`checkout:${buyOrderId}`).digest('hex');
 }
