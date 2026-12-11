@@ -7,7 +7,7 @@
   "trailingSlash": false,
   "functions": {
     "api/server.js": {
-      "includeFiles": "{apps/api/dist/**,packages/shared/dist/**,node_modules/.prisma/client/**}",
+      "includeFiles": "{backend/dist/**,packages/shared/dist/**,node_modules/.prisma/client/**}",
       "maxDuration": 30
     }
   },

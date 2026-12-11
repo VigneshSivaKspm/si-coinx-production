@@ -24,6 +24,8 @@ function seoPlugin(): Plugin {
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), seoPlugin()],
+  // The project's single .env file is in the repository root. Only VITE_* values reach the browser.
+  envDir: path.resolve(__dirname, '../..'),
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

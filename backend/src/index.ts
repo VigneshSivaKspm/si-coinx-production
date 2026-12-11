@@ -1,5 +1,5 @@
 // Must stay first: other modules read process.env as soon as they are imported.
-import 'dotenv/config';
+import './lib/env';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';

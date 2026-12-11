@@ -1,8 +1,8 @@
 /**
  * Opt-in integration test: exercises the mobile app's real API layer against a running
- * SI Coin API (apps/api). Not part of `npm test`.
+ * SI Coin API (backend). Not part of `npm test`.
  *
- *   npm run dev -w apps/api            # in the repo root, in another terminal
+ *   npm run dev -w backend            # in the repo root, in another terminal
  *   npm run test:e2e --prefix apps/mobile
  *
  * Set E2E_API_URL to target a different server (default http://localhost:5000).

@@ -4,18 +4,18 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "apps/api",
+    "backend",
     "apps/web"
   ],
   "scripts": {
-    "dev": "concurrently -n \"api,web\" -c \"blue,green\" \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
-    "build:server": "npm run build -w packages/shared && npm run db:generate -w apps/api && npm run build -w apps/api",
+    "dev": "concurrently -n \"api,web\" -c \"blue,green\" \"npm run dev -w backend\" \"npm run dev -w apps/web\"",
+    "build:server": "npm run build -w packages/shared && npm run db:generate -w backend && npm run build -w backend",
     "build": "npm run build:server && npm run build -w apps/web",
     "vercel-build": "node scripts/vercel-build.mjs",
-    "test": "npm run test -w packages/shared && npm run test -w apps/api && npm run test -w apps/web",
-    "db:seed": "npm run db:seed -w apps/api",
-    "db:generate": "npm run db:generate -w apps/api",
-    "setup": "npm install && npm run build -w packages/shared && npm run db:generate -w apps/api && npm run db:seed -w apps/api",
+    "test": "npm run test -w packages/shared && npm run test -w backend && npm run test -w apps/web",
+    "db:seed": "npm run db:seed -w backend",
+    "db:generate": "npm run db:generate -w backend",
+    "setup": "npm install && npm run build -w packages/shared && npm run db:generate -w backend && npm run db:seed -w backend",
     "mobile:start": "npm run start --prefix apps/mobile",
     "mobile:typecheck": "npm run typecheck --prefix apps/mobile",
     "mobile:test": "npm run test --prefix apps/mobile"

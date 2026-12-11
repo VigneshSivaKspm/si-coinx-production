@@ -54,7 +54,7 @@ export class DatabaseError extends Error {
 
 let instance: Firestore | undefined;
 
-function db(): Firestore {
+export function firestore(): Firestore {
   if (instance) return instance;
 
   const key = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
@@ -79,7 +79,7 @@ function db(): Firestore {
   return instance;
 }
 
-const collectionOf = (model: Model) => db().collection(`db_${model.name}`);
+const collectionOf = (model: Model) => firestore().collection(`db_${model.name}`);
 const isDocumentId = (id: string) => id.length > 0 && !id.includes('/') && id !== '.' && id !== '..';
 
 function fromStore(data: Row): Row {
@@ -130,7 +130,7 @@ class Session {
 
 /** All or nothing. Firestore runs `work` again if another request changed the same data in the meantime. */
 function transact<T>(work: (session: Session) => Promise<T>): Promise<T> {
-  return db().runTransaction(
+  return firestore().runTransaction(
     async (tx) => {
       const session = new Session(tx);
       const result = await work(session);
@@ -378,7 +378,7 @@ async function claimUniqueValues(session: Session, model: Model, before: Row | n
     const refFor = (row: Row | null) => {
       if (!row || fields.some((f) => row[f] === null || row[f] === undefined)) return null;
       const hash = crypto.createHash('sha256').update(JSON.stringify(fields.map((f) => row[f]))).digest('hex');
-      return db().collection('db__unique').doc(`${model.name}.${fields.join('_')}.${hash}`);
+      return firestore().collection('db__unique').doc(`${model.name}.${fields.join('_')}.${hash}`);
     };
     const oldRef = refFor(before);
     const newRef = refFor(after);
@@ -625,7 +625,7 @@ export function createFirestoreClient(): PrismaClient {
       }),
     /** Only used by the health check: proves the database is reachable. */
     $queryRaw: async () => {
-      await db().collection('db__health').limit(1).get();
+      await firestore().collection('db__health').limit(1).get();
       return [];
     },
     $connect: async () => {},

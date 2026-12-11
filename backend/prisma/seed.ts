@@ -1,6 +1,9 @@
-import 'dotenv/config';
+import '../src/lib/env';
 import crypto from 'crypto';
+import { getAuth } from 'firebase-admin/auth';
 import { prisma } from '../src/lib/prisma';
+import { firestore } from '../src/lib/firestoreDb';
+import { syncFirebaseProfile } from '../src/lib/firebaseProfile';
 import bcrypt from 'bcryptjs';
 
 /** Cryptographically random password with upper, lower, digit and symbol. No look-alike or shell-special characters. */
@@ -40,8 +43,43 @@ const STAFF: StaffAccount[] = [
   { email: 'support@sicoin.org', name: 'Support Agent', role: 'SUPPORT_AGENT', passwordEnv: 'INITIAL_SUPPORT_PASSWORD' },
 ];
 
+/**
+ * Staff sign in to the website with Firebase, so each staff account also needs a Firebase login and role profile.
+ * An existing login keeps its password unless RESET_STAFF_PASSWORDS=true.
+ */
+async function ensureFirebaseLogin(
+  user: { id: string; email: string; name: string },
+  password: () => string,
+  resetPassword: boolean,
+) {
+  firestore(); // connects to Firebase
+  const auth = getAuth();
+  let login = await auth.getUserByEmail(user.email).catch((error) => {
+    if (error.code === 'auth/user-not-found') return null;
+    throw error;
+  });
+
+  if (!login) {
+    login = await auth.createUser({ email: user.email, password: password(), displayName: user.name, emailVerified: true });
+  } else if (resetPassword) {
+    await auth.updateUser(login.uid, { password: password(), emailVerified: true, disabled: false });
+    await auth.revokeRefreshTokens(login.uid);
+  } else if (!login.emailVerified) {
+    // Anyone can sign up with any address, so an unverified login may not belong to your staff.
+    console.warn(
+      `WARNING: ${user.email} already has an unverified login, so it was NOT given staff access. ` +
+        'If it is yours, run again with RESET_STAFF_PASSWORDS=true.',
+    );
+    return;
+  }
+
+  await syncFirebaseProfile(await prisma.user.update({ where: { id: user.id }, data: { firebaseUid: login.uid } }));
+}
+
 async function main() {
   console.log('Seeding SI Coin database...');
+  // With only the database emulator running, creating logins would reach the real Firebase project.
+  const createLogins = !process.env.FIRESTORE_EMULATOR_HOST || !!process.env.FIREBASE_AUTH_EMULATOR_HOST;
 
   // 1. Staff accounts
   const resetPasswords = process.env.RESET_STAFF_PASSWORDS === 'true';
@@ -52,19 +90,25 @@ async function main() {
   for (const staff of STAFF) {
     const email = staff.email.toLowerCase();
     const existing = await prisma.user.findUnique({ where: { email } });
-    const configured = process.env[staff.passwordEnv];
+    let chosen = process.env[staff.passwordEnv];
+    const password = () => {
+      if (!chosen) {
+        chosen = generatePassword();
+        generatedCredentials.push({ role: staff.role, email, password: chosen });
+      }
+      return chosen;
+    };
 
     let user = existing;
     if (!existing || resetPasswords) {
-      const password = configured || generatePassword();
-      if (!configured) generatedCredentials.push({ role: staff.role, email, password });
-      const passwordHash = await bcrypt.hash(password, 12);
+      const passwordHash = await bcrypt.hash(password(), 12);
       user = await prisma.user.upsert({
         where: { email },
         update: { passwordHash, name: staff.name, role: staff.role },
         create: { email, name: staff.name, passwordHash, role: staff.role, isEmailVerified: true, mfaEnabled: false },
       });
     }
+    if (createLogins) await ensureFirebaseLogin(user!, password, resetPasswords);
     if (staff.role === 'SUPER_ADMIN') superAdmin = user;
   }
   if (!superAdmin) throw new Error('Super admin account was not created');

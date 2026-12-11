@@ -6,17 +6,18 @@ SI Coin is a modern, transparent digital-asset ecosystem platform built with a s
 
 ```
 sicoin/
+├── backend/                 # Node.js + Express REST API, data in Firebase Firestore
+│   ├── prisma/              # Data model (schema.prisma) and seed script
+│   ├── src/
+│   │   ├── docs/            # OpenAPI / Swagger specifications (/api/docs)
+│   │   ├── lib/             # Core singletons: database (firestoreDb.ts), Audit, Mailer, Security, PricingService
+│   │   ├── middleware/      # Auth (HttpOnly cookie session + RBAC), ErrorHandler, RateLimiter
+│   │   ├── routes/          # Modular REST routers (auth, coin, content, user, admin, public)
+│   │   └── index.ts         # Express app
+│   └── test/                # Backend tests
+│
 ├── apps/
-│   ├── api/                 # Node.js + Express + Prisma REST API
-│   │   ├── prisma/          # Prisma ORM schema, migrations, and seed scripts
-│   │   ├── src/
-│   │   │   ├── docs/        # OpenAPI / Swagger specifications (/api/docs)
-│   │   │   ├── lib/         # Core singletons: Prisma, Audit, Mailer, Security, PricingService
-│   │   │   ├── middleware/  # Auth (HttpOnly cookie session + RBAC), ErrorHandler, RateLimiter
-│   │   │   ├── routes/      # Modular REST routers (auth, coin, content, user, admin, public)
-│   │   │   └── index.ts     # Express server bootstrap & graceful shutdown
-│   │   └── test/            # Vitest unit & integration test suite
-│   │
+│   ├── mobile/              # Expo / React Native app
 │   └── web/                 # React 18 + Vite + TypeScript frontend
 │       ├── public/          # Static assets including custom SVG SI Monogram
 │       └── src/
@@ -35,8 +36,7 @@ sicoin/
 │           └── types.ts     # Shared TypeScript interfaces & enums
 │
 ├── docs/                    # Architecture, API, and operational runbooks
-├── docker-compose.yml       # Production multi-container composition (PostgreSQL + API + Web)
-└── .env.example             # Documented environment variables template
+└── .env.example             # Template for the single .env settings file
 ```
 
 ---

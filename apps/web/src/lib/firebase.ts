@@ -3,7 +3,7 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getAnalytics, isSupported } from 'firebase/analytics';
 
-// Web config comes from Vite env vars (see apps/web/.env.example).
+// Web config comes from Vite env vars (see .env.example in the project root).
 // The web API key identifies the project; access is enforced by Firebase
 // Auth + Firestore security rules (see /firestore.rules), not by hiding it.
 const firebaseConfig = {
@@ -20,7 +20,7 @@ export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseCon
 
 if (!isFirebaseConfigured && typeof console !== 'undefined') {
   console.warn(
-    'Firebase is not configured: set the VITE_FIREBASE_* variables (see apps/web/.env.example) in .env or in the ' +
+    'Firebase is not configured: set the VITE_FIREBASE_* variables (see .env.example) in the root .env or in the ' +
       'Vercel project settings, then rebuild. Public pages still work; sign-in is disabled.',
   );
 }

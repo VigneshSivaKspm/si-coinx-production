@@ -38,9 +38,8 @@ The API stores its data in Firebase Firestore.
 - **Firebase project** with Firestore enabled
 
 ### 2. Setup & Seed
-In the Firebase console, open **Project settings → Service accounts → Generate new private key**. Save the file as
-`apps/api/service-account.json` (git ignores it) and add `GOOGLE_APPLICATION_CREDENTIALS="service-account.json"` to
-`apps/api/.env`, then:
+Copy `.env.example` to `.env` (the only settings file, in the project root) and fill it in. The database key is in the
+Firebase console under **Project settings → Service accounts → Generate new private key**. Then:
 
 ```bash
 # Install dependencies
@@ -50,8 +49,8 @@ npm install
 npm run build -w packages/shared
 
 # Generate the data model types and load the starting data
-npm run db:generate -w apps/api
-npm run db:seed -w apps/api
+npm run db:generate -w backend
+npm run db:seed -w backend
 ```
 
 ### 3. Launch Services
@@ -70,15 +69,13 @@ Interactive Swagger API documentation is available at **[http://localhost:5000/a
 The website and the API deploy together as one Vercel project. `vercel.json` sends `/api/v1/*` to `api/server.js`.
 
 1. Set the project's **Root Directory** to the repository root (not `apps/web`).
-2. Under **Settings → Environment Variables**, add `FIREBASE_SERVICE_ACCOUNT` (the whole service account JSON file),
-   `JWT_SECRET`, `COOKIE_SECRET`, `FIREBASE_PROJECT_ID` and the `VITE_FIREBASE_*` values from `apps/web/.env.example`.
-   Optional settings are listed in `.env.example`.
+2. Under **Settings → Environment Variables**, click **Import .env** and choose your `.env` file.
 3. Publish `firestore.rules` (Firebase console → Firestore → Rules). It stops browsers and apps from reading the
    server's data.
-4. Deploy. For a new database, run the seed once from your machine: `npm run db:seed -w apps/api`
+4. Deploy. For a new database, run the seed once from your machine: `npm run db:seed -w backend`
 5. Check `https://<your-domain>/api/v1/public/health` reports `"database":"connected"`.
 
-Scheduled price changes only run on a long-running server (`npm run start -w apps/api`), not on Vercel.
+Scheduled price changes only run on a long-running server (`npm run start -w backend`), not on Vercel.
 
 ---
 
@@ -109,13 +106,28 @@ The seed creates **staff accounts only** (no demo customers, balances or sample 
 | **Support Agent** | `support@sicoin.org` | Customer support queue and tickets |
 
 Passwords are never committed. Set `INITIAL_ADMIN_PASSWORD`, `INITIAL_FINANCE_PASSWORD`, `INITIAL_EDITOR_PASSWORD` and
-`INITIAL_SUPPORT_PASSWORD` in `apps/api/.env` before seeding, or leave them unset and the seed generates random
-passwords and prints them **once**. `RESET_STAFF_PASSWORDS=true npm run db:seed -w apps/api` re-applies them.
+`INITIAL_SUPPORT_PASSWORD` in `.env` before seeding, or leave them unset and the seed generates random
+passwords and prints them **once**. `RESET_STAFF_PASSWORDS=true npm run db:seed -w backend` re-applies them.
 
-For Firebase sign-in, create the matching accounts and role documents with `scripts/firebase/create-staff.mjs`
-(see the comment at the top of that file).
+The seed also creates the matching Firebase logins, so staff can sign in at `/login` straight away.
 
 > **Development Mailbox**: With `NODE_ENV=development`, verification emails and password reset links can be read at `GET /api/v1/auth/dev-mailboxes`. The endpoint does not exist in production.
+
+---
+
+## 📁 Project Structure
+
+```
+├── apps/
+│   ├── web/          Website (React + Vite)
+│   └── mobile/       Android / iOS app (Expo), with its own .env
+├── backend/          API server (Express), data stored in Firebase Firestore
+├── packages/shared/  Code used by both the website and the backend
+├── api/server.js     Connects Vercel to the backend (Vercel requires this folder name)
+├── scripts/          Build and Firebase helper scripts
+├── docs/             Documentation
+└── .env              All website and backend settings (never committed)
+```
 
 ---
 
@@ -169,7 +181,7 @@ Run the comprehensive test suite (unit and integration tests covering decimal pr
 
 ```bash
 # Run backend tests
-npm test -w apps/api
+npm test -w backend
 
 # Run TypeScript compilation checks across all workspaces
 npm run build -w packages/shared

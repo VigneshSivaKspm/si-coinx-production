@@ -2,7 +2,7 @@
 
 The SIcoinX customer wallet app for Android, iOS and the web preview. It replaces the earlier Flutter app and shares
 its accounts with the website: users sign in with **Firebase Authentication** (project `sicoinx`), and wallet data
-comes from the same Express API (`apps/api`) the website uses.
+comes from the same Express API (`backend`) the website uses.
 
 **Stack:** Expo SDK 58 · React Native 0.88 · React 19 · Expo Router (file-based routes) · TypeScript (strict) ·
 Firebase JS SDK (Auth) · `decimal.js` for exact money math · `expo-secure-store` (keystore-backed session).
@@ -17,7 +17,7 @@ Firebase JS SDK (Auth) · `decimal.js` for exact money math · `expo-secure-stor
                  └───────────────────────────────────────────────────────────────────────────────┘
         │  Authorization: Bearer <Firebase ID token>   (fresh on every request, auto-refreshed)
         ▼
- Express API (apps/api)  verifies the token against Google's keys, links it to the SI Coin account
+ Express API (backend)  verifies the token against Google's keys, links it to the SI Coin account
                          (wallet, KYC, orders, transfers, support tickets, notifications)
 ```
 
@@ -47,11 +47,11 @@ Firebase JS SDK (Auth) · `decimal.js` for exact money math · `expo-secure-stor
 ```bash
 # 1. Start the API (repo root, separate terminal)
 npm run setup          # first time only: install, build, migrate, seed
-npm run dev -w apps/api
+npm run dev -w backend
 
 # 2. Configure Firebase (once): copy the template and fill in the web config of project "sicoinx"
 cd apps/mobile
-cp .env.example .env   # the same values as VITE_FIREBASE_* in apps/web/.env
+cp .env.example .env   # the same values as VITE_FIREBASE_* in the root .env
 
 # 3. Install and start the app
 npm install

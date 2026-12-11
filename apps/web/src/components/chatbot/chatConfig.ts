@@ -16,7 +16,7 @@ export interface ChatConfig {
 
 /**
  * Everything site-specific about the chat widget. The knowledge the AI answers from (static platform
- * guide + live database data) lives in apps/api/src/lib/chatContext.ts and chatLive.ts.
+ * guide + live database data) lives in backend/src/lib/chatContext.ts and chatLive.ts.
  */
 export const chatConfig: ChatConfig = {
   siteKey: 'sicoinx',

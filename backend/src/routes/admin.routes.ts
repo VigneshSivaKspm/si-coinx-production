@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { prisma } from '../lib/prisma';
 import { authenticateToken, requireRole, requirePermission } from '../middleware/auth';
 import { logAuditEvent } from '../lib/audit';
+import { syncFirebaseProfile } from '../lib/firebaseProfile';
 import { PricingService } from '../lib/pricingService';
 import { WalletService } from '../lib/walletService';
 import { RazorpayService } from '../lib/razorpay';
@@ -1064,8 +1065,10 @@ adminRouter.patch(
       const updated = await prisma.user.update({
         where: { id },
         data: { role },
-        select: { id: true, email: true, name: true, role: true },
+        select: { id: true, email: true, name: true, role: true, firebaseUid: true, isBanned: true },
       });
+      await syncFirebaseProfile(updated);
+      const { firebaseUid: _uid, isBanned: _banned, ...publicFields } = updated;
 
       await logAuditEvent({
         actorId: req.user!.id,
@@ -1078,7 +1081,7 @@ adminRouter.patch(
         req,
       });
 
-      return res.json({ success: true, data: updated });
+      return res.json({ success: true, data: publicFields });
     } catch (error) {
       next(error);
     }
@@ -1100,6 +1103,7 @@ adminRouter.patch(
         where: { id },
         data: { isBanned: Boolean(isBanned) },
       });
+      await syncFirebaseProfile(updated);
 
       // If banned, revoke all their active sessions immediately
       if (isBanned) {

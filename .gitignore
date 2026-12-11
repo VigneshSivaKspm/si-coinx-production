@@ -14,11 +14,11 @@ build/
 # Local databases (SQLite)
 *.db
 *.db-journal
-apps/api/prisma/*.db
-apps/api/prisma/*.db-journal
+backend/prisma/*.db
+backend/prisma/*.db-journal
 
 # User uploads
-apps/api/uploads/
+backend/uploads/
 
 # Expo / React Native (apps/mobile)
 .expo/
