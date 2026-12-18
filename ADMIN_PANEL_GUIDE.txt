@@ -1,0 +1,277 @@
+=====================================================
+        SI COIN - ADMIN PANEL GUIDE (EASY VERSION)
+=====================================================
+
+
+1. HOW TO SIGN IN
+-----------------
+1. Open:  https://www.sicoinx.com/admin
+2. Type the email and password that were given to you.
+3. Click "Sign In".
+
+To sign out: click "Sign Out" at the bottom of the menu.
+
+On a phone: tap the three lines (top left) to open the menu.
+If a table is too wide, swipe it sideways.
+
+
+2. YOUR DAILY WORK (check these every day)
+------------------------------------------
+[ ] KYC Approvals        - anyone waiting to be verified?
+[ ] Buy / Sell Orders    - anyone waiting to receive money?
+[ ] Support Tickets      - anyone waiting for a reply?
+
+You may not see every menu. That depends on your job.
+See section 8.
+
+
+3. MONEY AND CUSTOMERS
+----------------------
+
+---- KYC APPROVALS (checking a customer's ID) ----
+1. Click "PENDING" to see who is waiting.
+2. Click "Inspect" and look at the ID pictures.
+3. Check that the name and ID number match the picture.
+4. Correct?  Click "Approve KYC".
+   Wrong?    Click "Reject", write the reason, then
+             click "Confirm Rejection".
+
+WATCH OUT:
+- Always click "Inspect" first. Do not use the quick
+  "Approve" button in the list.
+- If the picture is not clearly an ID card (for example a
+  photo of an office or a random scene), DO NOT APPROVE.
+  It means the real ID did not load.
+
+
+---- BUY / SELL ORDERS ----
+"Buy Orders" tab: just for viewing. Nothing to do.
+
+"Sell & Withdrawal Requests" tab: the customer sold coins
+and is waiting for money.
+
+To pay a customer:
+1. Note the bank account, IFSC code and amount.
+2. SEND THE MONEY FROM YOUR BANK FIRST.
+3. Come back and click "Settle Payout".
+4. Type the bank reference number (UTR).
+5. Click "Confirm & Mark Settled".
+
+The admin panel does NOT send money. It only records
+that you sent it.
+
+To refuse a request: click "Reject" and type the reason.
+The coins go back to the customer.
+
+
+---- PAYMENT MONITORING ----
+Shows every payment from customers.
+   CAPTURED = money received
+   CREATED  = started, not paid yet
+   REFUNDED = money returned
+
+To return money: click "Issue Refund" and type the reason.
+The coins are taken back from the customer.
+Always refund from here, not from the Razorpay website.
+
+
+---- WALLET MANAGEMENT ----
+Search the customer by email.
+
+Add or remove coins:
+1. Click "Adjust Balance".
+2. Choose "+ Credit Coins" (add) or "- Debit Coins" (remove).
+3. Type the number of coins and the reason.
+4. Click "Apply Mutation".
+
+Stop a wallet: click "Freeze".  Open it again: "Unfreeze".
+
+Check the email and the number twice before you click.
+
+
+---- REPORTS & ANALYTICS ----
+Only for viewing: total sales, payouts, users and KYC
+counts. Click "Refresh Telemetry" for the latest numbers.
+
+
+---- ECOSYSTEM PARTNER APIS ----
+Only for connecting other apps (such as YouPeak) to SI Coin.
+Click "Register Connected App", fill the name and short name,
+then "Register Partner".
+
+The key shown is like a password. Do not share it by chat,
+email or screenshot.
+
+
+4. COIN AND PRICE
+-----------------
+
+---- SYSTEM OVERVIEW ----
+The home screen. Quick numbers and recent activity.
+
+
+---- COIN CONFIGURATION ----
+This page has TWO parts with TWO separate buttons.
+
+Top part: information shown on the website (name, supply,
+contact email and so on).
+Button: "Publish Coin Configuration".
+
+Bottom part: what customers really pay and receive.
+- Buy price and Sell price (in rupees)
+- Minimum and maximum limits
+- On/off switches for Buying, Selling and Sending
+Button: "Publish Rates & Limits".
+
+Changes are LIVE IMMEDIATELY.
+
+
+---- PRICING CONTROLS (the price shown in US dollars) ----
+Keep "1. Manual Reference Rate" selected.
+
+1. Type the new price.
+2. Type why you are changing it.
+3. Click "Publish Reference Rate Immediately".
+
+WATCH OUT:
+- This does NOT change the rupee buy and sell prices.
+  To change those: go to Coin Configuration, click
+  "Calculate from reference price", check the numbers,
+  then click "Publish Rates & Limits".
+- Do not use "Schedule publication for future time".
+  On the website's current hosting it will not happen.
+
+
+---- PRICE HISTORY & CSV ----
+List of all old prices. Old prices cannot be deleted.
+- Fix a mistake:  "Correct Record"
+- Download list:  "Export CSV"
+- Upload list:    "Import CSV", then "Preview & Validate"
+
+
+---- TOKENOMICS ALLOCATION (how the coins are divided) ----
+Change the percentages, then click
+"Publish 100% Reconciled Allocations".
+All percentages together must be exactly 100.
+
+
+5. WEBSITE CONTENT
+------------------
+
+---- ANNOUNCEMENTS (news) ----
+1. Click "Create Announcement".
+2. Fill Title, Category, Summary and Full Content.
+3. Fix the "URL Slug" box (see below).
+4. Choose Status: Published (everyone sees it),
+   Draft (hidden) or Archived (old).
+5. Optional: "Top Announcement Banner" or "Pin to Top".
+6. Click "Save Announcement".
+
+WATCH OUT: the "URL Slug" box fills in only the FIRST
+LETTER of your title. Delete it and type the full name in
+small letters with dashes.
+Example:  Title "New Update"  ->  Slug "new-update"
+
+
+---- FAQ MANAGER (questions and answers) ----
+"Add FAQ Item" -> fill it in -> "Save Question".
+"Display Order" 1 shows first.
+
+
+---- ROADMAP MILESTONES (future plans) ----
+Use "Edit Phase" to change the title, date, status or
+details, then "Save Phase".
+
+WATCH OUT: do not use "Add Phase" for now. A new phase shows
+the test words "Milestone deliverable item 1" on the public
+website, and there is no box to change them.
+
+
+---- ECOSYSTEM MODULES (products and services) ----
+"Add Ecosystem Module" -> fill it in -> "Save Module".
+Status: Available, In Development or Planned.
+The "Slug" box has the same first-letter problem as
+Announcements. Type it yourself.
+
+
+6. USERS AND SUPPORT
+--------------------
+
+---- USER MANAGEMENT ----
+Search by name or email.
+- Block a user:   "Suspend Account"
+- Unblock:        "Restore Account"
+- "Assigned Role": gives staff access.
+
+WATCH OUT: the role changes the moment you pick it. There is
+no "Are you sure?". Keep normal customers as "User".
+
+
+---- SUPPORT TICKETS ----
+1. Click a ticket on the left (on a phone, at the top).
+2. Read the message.
+3. Type your answer and click "Dispatch Reply".
+4. Set the status: Open, In Progress, Resolved or Closed.
+
+Never ask a customer for a password, OTP or wallet
+secret words.
+
+
+---- NEWSLETTER SUBSCRIBERS ----
+People who asked for emails.
+"Export CSV List" downloads them.
+
+
+7. OTHER SCREENS
+----------------
+Role Permissions Matrix : shows who can do what. View only.
+Audit Log Trail         : who did what and when.
+                          Click "Inspect" for details.
+System Settings         : NOT WORKING YET. It says "updated"
+                          but nothing is saved.
+
+
+8. WHO SEES WHAT
+----------------
+Super Admin        Everything.
+
+Finance Manager    Orders, Wallets, Payments, Reports,
+                   Coin Configuration, Pricing, Tokenomics,
+                   Audit Log.
+
+Content Editor     Announcements, FAQ, Roadmap, Ecosystem
+                   Modules, Subscribers.
+
+Support Agent      KYC Approvals, Support Tickets.
+
+Read-Only Analyst  Reports, Audit Log.
+
+Everyone on the team also sees: System Overview, Price
+History, Role Permissions and System Settings.
+
+
+9. IF SOMETHING GOES WRONG
+--------------------------
+"Administrative Access Restricted"
+   You signed in with a customer account.
+   Use your staff account.
+
+A menu is missing
+   Your role does not allow it. Ask the Super Admin.
+
+A list is empty or old
+   Click the refresh button or reload the page.
+
+A red error message
+   Take a screenshot and send it to the Super Admin.
+
+
+=====================================================
+ GOLDEN RULES
+=====================================================
+1. Never share your password.
+2. Send the money BEFORE you mark an order as settled.
+3. Check twice before changing prices, coins or roles.
+4. Always write a clear reason. Actions are recorded.
+5. Sign out on shared computers.
+=====================================================
