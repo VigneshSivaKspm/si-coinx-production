@@ -170,62 +170,7 @@ async function main() {
     console.log('Seeded the initial reference price.');
   }
 
-  // 5. Token Allocations (strictly totaling 100%)
-  const existingAllocations = await prisma.tokenAllocation.count();
-  if (existingAllocations === 0) {
-    const allocations = [
-      {
-        category: 'Ecosystem & Community Development',
-        percentage: 35.0,
-        tokenAmount: '35000000',
-        vestingDescription: '4-year linear vesting with 6-month initial lockup for developer grants & community nodes',
-        unlockSchedule: 'Quarterly distributions starting Q3 2027',
-        colorHex: '#175CFF',
-        displayOrder: 1,
-      },
-      {
-        category: 'Public Distribution & Liquidity',
-        percentage: 25.0,
-        tokenAmount: '25000000',
-        vestingDescription: 'Initial float and DEX/CEX liquidity provisioning reserves',
-        unlockSchedule: 'Phased deployment upon mainnet genesis release',
-        colorHex: '#123B9A',
-        displayOrder: 2,
-      },
-      {
-        category: 'Core Engineering & Research',
-        percentage: 20.0,
-        tokenAmount: '20000000',
-        vestingDescription: '3-year retention schedule with 12-month initial cliff for core architects',
-        unlockSchedule: 'Monthly vesting post 1-year cliff',
-        colorHex: '#3B82F6',
-        displayOrder: 3,
-      },
-      {
-        category: 'Strategic Protocol Reserve',
-        percentage: 12.0,
-        tokenAmount: '12000000',
-        vestingDescription: 'Multi-sig locked governance reserve dedicated exclusively to unexpected security emergencies',
-        unlockSchedule: 'Requires decentralized governance quorum',
-        colorHex: '#60A5FA',
-        displayOrder: 4,
-      },
-      {
-        category: 'Advisory & Early Contributors',
-        percentage: 8.0,
-        tokenAmount: '8000000',
-        vestingDescription: '2-year linear vesting with quarterly release checkpoints',
-        unlockSchedule: 'Quarterly checkpoints over 24 months',
-        colorHex: '#93C5FD',
-        displayOrder: 5,
-      },
-    ];
-
-    for (const a of allocations) {
-      await prisma.tokenAllocation.create({ data: a });
-    }
-    console.log('Seeded token allocations totaling 100%.');
-  }
+  // 5. Token allocations are not seeded: the website shows the launch plan until an admin saves their own.
 
   // 6. Ecosystem Modules
   const existingModules = await prisma.ecosystemModule.count();

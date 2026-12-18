@@ -39,6 +39,8 @@ export interface Rates {
   sellPriceUsd: string;
   enableBuying: boolean;
   enableSelling: boolean;
+  /** Optional: servers older than this app do not send it. */
+  enableTransfers?: boolean;
   minBuyCoins: string;
   maxBuyCoins: string;
   minSellCoins: string;

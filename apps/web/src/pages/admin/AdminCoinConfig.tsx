@@ -18,6 +18,14 @@ export const AdminCoinConfig: React.FC = () => {
     officialEmail: 'info@sicoin.org',
   });
 
+  const [rates, setRates] = useState<any>({
+    buyPriceInr: '105.00', sellPriceInr: '100.00', inrPerUsd: '84.00',
+    enableBuying: true, enableSelling: true, enableTransfers: true,
+    minBuyCoins: '1', maxBuyCoins: '100000', minSellCoins: '1', maxSellCoins: '50000',
+  });
+  const [referenceUsd, setReferenceUsd] = useState<string | null>(null);
+  const [ratesSaving, setRatesSaving] = useState(false);
+  const [ratesMsg, setRatesMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -26,11 +34,45 @@ export const AdminCoinConfig: React.FC = () => {
     api
       .get('/admin/coin')
       .then((data) => {
-        if (data) setForm(data);
+        if (data) {
+          setForm(data);
+          setRates((prev: any) => ({
+            ...prev,
+            ...Object.fromEntries(Object.keys(prev).map((k) => [k, data[k] ?? prev[k]])),
+          }));
+        }
       })
       .catch(console.error)
       .finally(() => setIsLoading(false));
+    api.get('/coin/price').then((p: any) => setReferenceUsd(p?.priceUsd ?? null)).catch(() => undefined);
   }, []);
+
+  const useReferencePrice = () => {
+    const usd = parseFloat(referenceUsd || '');
+    const fx = parseFloat(rates.inrPerUsd);
+    if (!(usd > 0) || !(fx > 0)) return;
+    const buy = usd * fx;
+    const spread = parseFloat(rates.sellPriceInr) / parseFloat(rates.buyPriceInr);
+    setRates({
+      ...rates,
+      buyPriceInr: buy.toFixed(2),
+      sellPriceInr: (Number.isFinite(spread) && spread > 0 && spread <= 1 ? buy * spread : buy).toFixed(2),
+    });
+  };
+
+  const saveRates = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRatesSaving(true);
+    setRatesMsg(null);
+    try {
+      await api.put('/admin/coin/rates', rates);
+      setRatesMsg({ type: 'success', text: 'Rates, switches and limits published. The website and the app use them immediately.' });
+    } catch (err: any) {
+      setRatesMsg({ type: 'error', text: err.message || 'Failed to save rates.' });
+    } finally {
+      setRatesSaving(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,6 +288,118 @@ export const AdminCoinConfig: React.FC = () => {
               className="px-6 py-2.5 rounded-xl bg-[#175CFF] text-white text-xs font-semibold hover:bg-[#123B9A] shadow-xs transition-colors"
             >
               {isSaving ? 'Saving parameters...' : 'Publish Coin Configuration'}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div className="bg-white rounded-3xl border border-[#DFE8F5] p-8 shadow-card">
+        <h2 className="text-lg font-extrabold text-[#10213A]">Buy / Sell Rates, Switches & Limits</h2>
+        <p className="text-xs text-[#64748B] mt-0.5 mb-6">
+          What customers pay and receive in the website and the mobile app. Changes apply immediately.
+        </p>
+
+        {ratesMsg && (
+          <div
+            className={`p-3.5 rounded-xl text-xs flex items-center gap-2 mb-6 ${
+              ratesMsg.type === 'success'
+                ? 'bg-emerald-50 text-[#15803D] border border-emerald-200'
+                : 'bg-red-50 text-[#DC2626] border border-red-200'
+            }`}
+          >
+            {ratesMsg.type === 'success' ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
+            <span>{ratesMsg.text}</span>
+          </div>
+        )}
+
+        <form onSubmit={saveRates} className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {([
+              ['buyPriceInr', 'Buy price (₹ per SI)'],
+              ['sellPriceInr', 'Sell price (₹ per SI)'],
+              ['inrPerUsd', '₹ per 1 USD'],
+            ] as const).map(([key, label]) => (
+              <div key={key}>
+                <label className="block text-xs font-semibold text-[#10213A] mb-1">{label}</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  value={rates[key]}
+                  onChange={(e) => setRates({ ...rates, [key]: e.target.value })}
+                  className="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl border border-[#DFE8F5] bg-[#F7FAFF] focus:bg-white focus:border-[#175CFF]"
+                />
+              </div>
+            ))}
+          </div>
+
+          {referenceUsd && (
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64748B]">
+              <span>
+                Current reference price: <strong className="text-[#10213A]">${referenceUsd}</strong>. Buy and sell prices are
+                set here separately from it.
+              </span>
+              <button
+                type="button"
+                onClick={useReferencePrice}
+                className="px-3 py-1.5 rounded-lg border border-[#DFE8F5] font-semibold text-[#10213A] hover:bg-[#F7FAFF]"
+              >
+                Calculate from reference price
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            {([
+              ['minBuyCoins', 'Min purchase (SI)'],
+              ['maxBuyCoins', 'Max purchase (SI)'],
+              ['minSellCoins', 'Min sale (SI)'],
+              ['maxSellCoins', 'Max sale (SI)'],
+            ] as const).map(([key, label]) => (
+              <div key={key}>
+                <label className="block text-xs font-semibold text-[#10213A] mb-1">{label}</label>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  value={rates[key]}
+                  onChange={(e) => setRates({ ...rates, [key]: e.target.value })}
+                  className="w-full text-xs font-mono px-3.5 py-2.5 rounded-xl border border-[#DFE8F5] bg-[#F7FAFF] focus:bg-white focus:border-[#175CFF]"
+                />
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {([
+              ['enableBuying', 'Buying coins'],
+              ['enableSelling', 'Selling coins'],
+              ['enableTransfers', 'Sending coins'],
+            ] as const).map(([key, label]) => (
+              <label key={key} className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[#DFE8F5] bg-[#F7FAFF] text-xs font-semibold text-[#10213A] cursor-pointer">
+                <span>
+                  {label}
+                  <span className={`block text-[11px] font-normal ${rates[key] ? 'text-[#15803D]' : 'text-[#DC2626]'}`}>
+                    {rates[key] ? 'On' : 'Paused for everyone'}
+                  </span>
+                </span>
+                <input
+                  type="checkbox"
+                  checked={Boolean(rates[key])}
+                  onChange={(e) => setRates({ ...rates, [key]: e.target.checked })}
+                  className="w-5 h-5 accent-[#175CFF]"
+                />
+              </label>
+            ))}
+          </div>
+
+          <div className="pt-4 border-t border-[#DFE8F5] flex justify-end">
+            <button
+              type="submit"
+              disabled={ratesSaving}
+              className="px-6 py-2.5 rounded-xl bg-[#175CFF] text-white text-xs font-semibold hover:bg-[#123B9A] shadow-xs transition-colors"
+            >
+              {ratesSaving ? 'Saving...' : 'Publish Rates & Limits'}
             </button>
           </div>
         </form>

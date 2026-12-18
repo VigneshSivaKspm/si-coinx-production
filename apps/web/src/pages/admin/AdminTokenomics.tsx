@@ -4,6 +4,7 @@ import { PieChart, Plus, Trash2, CheckCircle2, AlertTriangle, ShieldCheck } from
 
 export const AdminTokenomics: React.FC = () => {
   const [allocations, setAllocations] = useState<any[]>([]);
+  const [totalSupply, setTotalSupply] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -12,7 +13,10 @@ export const AdminTokenomics: React.FC = () => {
     api
       .get('/coin/tokenomics')
       .then((data) => {
-        setAllocations(data.allocations || []);
+        const rows = data.allocations || [];
+        setAllocations(rows);
+        const sum = rows.reduce((acc: number, a: any) => acc + (parseFloat(a.tokenAmount) || 0), 0);
+        setTotalSupply(sum > 0 ? String(Math.round(sum)) : '');
       })
       .catch(console.error)
       .finally(() => setIsLoading(false));
@@ -21,10 +25,26 @@ export const AdminTokenomics: React.FC = () => {
   const totalPercentage = allocations.reduce((sum, a) => sum + (parseFloat(a.percentage) || 0), 0);
   const isExact100 = Math.abs(totalPercentage - 100) < 0.001;
 
+  const amountFor = (percentage: any, supply: string) => {
+    const total = parseFloat(supply);
+    const pct = parseFloat(percentage);
+    return total > 0 && pct >= 0 ? String(Math.round((total * pct) / 100)) : null;
+  };
+
   const handleUpdateField = (index: number, field: string, value: any) => {
     const updated = [...allocations];
     updated[index] = { ...updated[index], [field]: value };
+    // The token amount follows the percentage, so the supply and the table always agree.
+    if (field === 'percentage') {
+      const amount = amountFor(value, totalSupply);
+      if (amount !== null) updated[index].tokenAmount = amount;
+    }
     setAllocations(updated);
+  };
+
+  const handleSupplyChange = (value: string) => {
+    setTotalSupply(value);
+    setAllocations((rows) => rows.map((a) => ({ ...a, tokenAmount: amountFor(a.percentage, value) ?? a.tokenAmount })));
   };
 
   const handleAddRow = () => {
@@ -119,6 +139,23 @@ export const AdminTokenomics: React.FC = () => {
           <span>{statusMsg.text}</span>
         </div>
       )}
+
+      <div className="bg-white rounded-3xl border border-[#DFE8F5] p-6 shadow-card flex flex-col sm:flex-row sm:items-end gap-4">
+        <div className="sm:w-72">
+          <label className="block text-[11px] font-semibold text-[#10213A] mb-1">Total Supply (SI)</label>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={totalSupply}
+            onChange={(e) => handleSupplyChange(e.target.value.replace(/[^0-9]/g, ''))}
+            className="w-full text-xs px-3 py-2 rounded-xl border border-[#DFE8F5] bg-white font-mono tabular-nums"
+          />
+        </div>
+        <p className="text-[11px] text-[#64748B] flex-1">
+          Each tranche's token amount is calculated from its percentage. Publishing updates the Tokenomics page, the
+          homepage allocation section and the supply shown there.
+        </p>
+      </div>
 
       {/* Editor Form */}
       <form onSubmit={handleSave} className="bg-white rounded-3xl border border-[#DFE8F5] p-6 sm:p-8 shadow-card space-y-6">

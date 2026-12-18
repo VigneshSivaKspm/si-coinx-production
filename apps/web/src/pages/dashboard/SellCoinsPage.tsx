@@ -45,6 +45,7 @@ export const SellCoinsPage: React.FC = () => {
   };
 
   const sellPriceInr = rates?.sellPriceInr || '100.00';
+  const sellingUnavailable = rates?.enableSelling === false;
   const parsedCoins = parseFloat(coinAmount) || 0;
   const totalInr = (parsedCoins * parseFloat(sellPriceInr)).toFixed(2);
   const availableBalance = parseFloat(wallet?.coinBalance || '0');
@@ -135,6 +136,12 @@ export const SellCoinsPage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         {/* Form (3 cols) */}
         <div className="md:col-span-3 bg-white border border-[#DFE8F5] rounded-2xl p-6 shadow-xs space-y-5">
+          {sellingUnavailable && (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-3 text-sm">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <span>Selling coins is paused at the moment.</span>
+            </div>
+          )}
           <form onSubmit={handleSellSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-[#10213A] mb-1.5 uppercase tracking-wide">
@@ -225,7 +232,7 @@ export const SellCoinsPage: React.FC = () => {
 
             <button
               type="submit"
-              disabled={loading || parsedCoins <= 0 || parsedCoins > availableBalance}
+              disabled={loading || parsedCoins <= 0 || parsedCoins > availableBalance || sellingUnavailable}
               className="w-full py-3 px-4 rounded-xl bg-[#175CFF] hover:bg-[#123B9A] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? 'Submitting Request...' : `Submit Withdrawal for ₹${totalInr}`}

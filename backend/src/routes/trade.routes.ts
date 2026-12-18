@@ -47,6 +47,7 @@ tradeRouter.get('/rates', async (_req: Request, res: Response, next: NextFunctio
         enableBuying: (config?.enableBuying ?? true) && RazorpayService.mode() !== 'disabled',
         paymentsMode: RazorpayService.mode(),
         enableSelling: config?.enableSelling ?? true,
+        enableTransfers: config?.enableTransfers ?? true,
         minBuyCoins: config?.minBuyCoins || '1',
         maxBuyCoins: config?.maxBuyCoins || '100000',
         minSellCoins: config?.minSellCoins || '1',

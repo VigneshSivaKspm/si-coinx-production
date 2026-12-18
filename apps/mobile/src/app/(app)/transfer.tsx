@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 
 import { messageOf } from '@/api/client';
-import { executeTransfer, getWallet } from '@/api/services';
+import { executeTransfer, getRates, getWallet } from '@/api/services';
 import type { DestinationApp, DestinationType } from '@/api/types';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
@@ -32,6 +32,9 @@ const APPS: Option<DestinationApp>[] = [
 export default function TransferScreen() {
   const router = useRouter();
   const wallet = useResource((signal) => getWallet(signal), []);
+  // Only used for the "transfers paused" switch. If it cannot load, the server still refuses a paused transfer.
+  const rates = useResource((signal) => getRates(signal), []);
+  const paused = rates.data?.enableTransfers === false;
 
   const [destinationType, setDestinationType] = useState<DestinationType>('INTERNAL_USER');
   const [destinationApp, setDestinationApp] = useState<DestinationApp>('YOUPEAK');
@@ -113,6 +116,7 @@ export default function TransferScreen() {
         <Text style={styles.balanceValue}>{formatCoin(balance)} SI</Text>
       </View>
 
+      {paused ? <Banner tone="warning" message="Sending coins is temporarily paused by the platform." /> : null}
       {frozen ? <Banner tone="error" message="Your wallet is frozen. Contact support to make transfers." /> : null}
       {error ? <Banner tone="error" message={error} /> : null}
 
@@ -161,7 +165,7 @@ export default function TransferScreen() {
         />
       </Card>
 
-      <Button title="Send coins" icon="paper-plane" onPress={submit} loading={submitting} disabled={frozen} />
+      <Button title="Send coins" icon="paper-plane" onPress={submit} loading={submitting} disabled={frozen || paused} />
       <Text style={styles.footnote}>Transfers within the ecosystem are final and cannot be reversed.</Text>
     </Screen>
   );

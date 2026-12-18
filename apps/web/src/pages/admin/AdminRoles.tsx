@@ -1,11 +1,12 @@
 import React from 'react';
 import { ShieldCheck, Check, X } from 'lucide-react';
+import { ROLE_PERMISSIONS } from '@sicoin/shared';
 
 export const AdminRoles: React.FC = () => {
   const permissions = [
     { key: 'manage_users', label: 'User & Account Management' },
     { key: 'manage_roles', label: 'Role & Permission Assignment' },
-    { key: 'manage_coin_config', label: 'Coin Configuration & Metadata' },
+    { key: 'manage_coin_config', label: 'Coin Configuration, Rates & Limits' },
     { key: 'manage_pricing', label: 'Reference Price Publication & Feeds' },
     { key: 'manage_tokenomics', label: 'Tokenomics Allocation Editing' },
     { key: 'manage_announcements', label: 'Announcements CMS' },
@@ -13,44 +14,19 @@ export const AdminRoles: React.FC = () => {
     { key: 'manage_roadmap', label: 'Roadmap CMS' },
     { key: 'manage_ecosystem', label: 'Ecosystem Modules CMS' },
     { key: 'manage_support', label: 'Support Ticketing & Agent Replies' },
+    { key: 'manage_kyc', label: 'KYC Review' },
+    { key: 'manage_orders', label: 'Buy / Sell Orders & Settlement' },
+    { key: 'manage_wallets', label: 'Wallet Adjustments & Freezing' },
+    { key: 'manage_payments', label: 'Payments & Refunds' },
+    { key: 'manage_partners', label: 'Ecosystem Partner API Keys' },
+    { key: 'view_subscribers', label: 'Newsletter Subscribers' },
+    { key: 'view_analytics', label: 'Reports & Analytics' },
     { key: 'view_audit_logs', label: 'Audit Trail Telemetry Review' },
     { key: 'manage_system_settings', label: 'System & Security Settings' },
   ];
 
-  const matrix: Record<string, string[]> = {
-    SUPER_ADMIN: [
-      'manage_users',
-      'manage_roles',
-      'manage_coin_config',
-      'manage_pricing',
-      'manage_tokenomics',
-      'manage_announcements',
-      'manage_faq',
-      'manage_roadmap',
-      'manage_ecosystem',
-      'manage_support',
-      'view_audit_logs',
-      'manage_system_settings',
-    ],
-    FINANCE_MANAGER: [
-      'manage_coin_config',
-      'manage_pricing',
-      'manage_tokenomics',
-      'view_audit_logs',
-    ],
-    CONTENT_EDITOR: [
-      'manage_announcements',
-      'manage_faq',
-      'manage_roadmap',
-      'manage_ecosystem',
-    ],
-    SUPPORT_AGENT: [
-      'manage_support',
-    ],
-    READONLY_ANALYST: [
-      'view_audit_logs',
-    ],
-  };
+  // The real list the server enforces, so this page can never drift from it.
+  const matrix = ROLE_PERMISSIONS as unknown as Record<string, readonly string[]>;
 
   const roles = [
     { key: 'SUPER_ADMIN', label: 'Super Admin', color: 'text-purple-700 bg-purple-50' },

@@ -16,6 +16,7 @@ import Decimal from 'decimal.js';
 
 export const TransfersPage: React.FC = () => {
   const [wallet, setWallet] = useState<any>(null);
+  const [transfersPaused, setTransfersPaused] = useState(false);
   const [destinationType, setDestinationType] = useState<'INTERNAL_USER' | 'ECOSYSTEM_APP'>('INTERNAL_USER');
   const [destinationApp, setDestinationApp] = useState<'YOUPEAK' | 'YOUPEAK_ECOMMERCE'>('YOUPEAK');
   const [recipientIdentifier, setRecipientIdentifier] = useState('');
@@ -27,6 +28,10 @@ export const TransfersPage: React.FC = () => {
 
   useEffect(() => {
     fetchWallet();
+    api
+      .get('/trade/rates')
+      .then((rates: any) => setTransfersPaused(rates?.enableTransfers === false))
+      .catch(() => undefined);
   }, []);
 
   const fetchWallet = async () => {
@@ -106,6 +111,12 @@ export const TransfersPage: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         {/* Form (3 cols) */}
         <div className="md:col-span-3 bg-white border border-[#DFE8F5] rounded-2xl p-6 shadow-xs space-y-5">
+          {transfersPaused && (
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-3 text-sm">
+              <AlertCircle className="w-5 h-5 flex-shrink-0" />
+              <span>Sending coins is paused at the moment.</span>
+            </div>
+          )}
           <form onSubmit={handleTransfer} className="space-y-5">
             {/* Destination Mode Tabs */}
             <div>
@@ -251,7 +262,7 @@ export const TransfersPage: React.FC = () => {
 
             <button
               type="submit"
-              disabled={loading || parsedCoins <= 0 || parsedCoins > availableBalance || !recipientIdentifier}
+              disabled={loading || transfersPaused || parsedCoins <= 0 || parsedCoins > availableBalance || !recipientIdentifier}
               className="w-full py-3 px-4 rounded-xl bg-[#175CFF] hover:bg-[#123B9A] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Send className="w-4 h-4" />

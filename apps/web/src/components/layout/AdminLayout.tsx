@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { AdminLoginPage } from '../../pages/auth/AdminLoginPage';
 import { useAuth } from '../../context/AuthContext';
 import { SiLogo } from '../common/SiLogo';
 import { PageTransition } from '../common/animations/PageTransition';
@@ -32,7 +33,7 @@ import {
 } from 'lucide-react';
 
 export const AdminLayout: React.FC = () => {
-  const { user, isLoading, isStaff, logout, hasRole } = useAuth();
+  const { user, isLoading, isStaff, logout, hasPermission } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -45,8 +46,11 @@ export const AdminLayout: React.FC = () => {
     );
   }
 
-  // Enforce staff access
-  if (!user || !isStaff) {
+  // Not signed in: the admin login renders right here at /admin (and every /admin/* URL)
+  if (!user) return <AdminLoginPage />;
+
+  // Signed in but not staff
+  if (!isStaff) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F7FAFF] text-center">
         <ShieldAlert className="w-12 h-12 text-[#DC2626] mb-4" />
@@ -55,9 +59,15 @@ export const AdminLayout: React.FC = () => {
           You must be signed in with an authorized administrative staff role (Super Admin, Finance Manager, Content Editor, Support Agent, or Analyst).
         </p>
         <div className="flex gap-4">
-          <Link to="/login" className="px-4 py-2 rounded-xl bg-[#175CFF] text-white text-sm font-semibold">
+          <button
+            onClick={async () => {
+              await logout();
+              navigate('/admin');
+            }}
+            className="px-4 py-2 rounded-xl bg-[#175CFF] text-white text-sm font-semibold"
+          >
             Sign In with Staff Account
-          </Link>
+          </button>
           <Link to="/" className="px-4 py-2 rounded-xl border border-[#DFE8F5] text-sm font-semibold text-[#10213A]">
             Back to Public Site
           </Link>
@@ -78,54 +88,62 @@ export const AdminLayout: React.FC = () => {
     {
       title: 'Digital Coin & Financials',
       items: [
-        { label: 'KYC Approvals', path: '/admin/kyc', icon: ShieldCheck },
-        { label: 'Buy / Sell Orders', path: '/admin/orders', icon: ArrowLeftRight },
-        { label: 'Wallet Management', path: '/admin/wallets', icon: Coins },
-        { label: 'Payment Monitoring', path: '/admin/payments', icon: CreditCard },
-        { label: 'Reports & Analytics', path: '/admin/analytics', icon: BarChart3 },
-        { label: 'Ecosystem Partner APIs', path: '/admin/partners', icon: Key },
+        { label: 'KYC Approvals', path: '/admin/kyc', icon: ShieldCheck, permission: 'manage_kyc' },
+        { label: 'Buy / Sell Orders', path: '/admin/orders', icon: ArrowLeftRight, permission: 'manage_orders' },
+        { label: 'Wallet Management', path: '/admin/wallets', icon: Coins, permission: 'manage_wallets' },
+        { label: 'Payment Monitoring', path: '/admin/payments', icon: CreditCard, permission: 'manage_payments' },
+        { label: 'Reports & Analytics', path: '/admin/analytics', icon: BarChart3, permission: 'view_analytics' },
+        { label: 'Ecosystem Partner APIs', path: '/admin/partners', icon: Key, permission: 'manage_partners' },
       ],
     },
     {
       title: 'Core Telemetry',
       items: [
         { label: 'System Overview', path: '/admin', icon: LayoutDashboard },
-        { label: 'Coin Configuration', path: '/admin/coin', icon: Coins },
+        { label: 'Coin Configuration', path: '/admin/coin', icon: Coins, permission: 'manage_coin_config' },
       ],
     },
     {
       title: 'Pricing & Valuation',
       items: [
-        { label: 'Pricing Controls', path: '/admin/pricing', icon: DollarSign },
+        { label: 'Pricing Controls', path: '/admin/pricing', icon: DollarSign, permission: 'manage_pricing' },
         { label: 'Price History & CSV', path: '/admin/price-history', icon: History },
-        { label: 'Tokenomics Allocation', path: '/admin/tokenomics', icon: PieChart },
+        { label: 'Tokenomics Allocation', path: '/admin/tokenomics', icon: PieChart, permission: 'manage_tokenomics' },
       ],
     },
     {
       title: 'Content CMS',
       items: [
-        { label: 'Announcements', path: '/admin/announcements', icon: Megaphone },
-        { label: 'FAQ Manager', path: '/admin/faq', icon: HelpCircle },
-        { label: 'Roadmap Milestones', path: '/admin/roadmap', icon: Milestone },
-        { label: 'Ecosystem Modules', path: '/admin/ecosystem', icon: Grid },
+        { label: 'Announcements', path: '/admin/announcements', icon: Megaphone, permission: 'manage_announcements' },
+        { label: 'FAQ Manager', path: '/admin/faq', icon: HelpCircle, permission: 'manage_faq' },
+        { label: 'Roadmap Milestones', path: '/admin/roadmap', icon: Milestone, permission: 'manage_roadmap' },
+        { label: 'Ecosystem Modules', path: '/admin/ecosystem', icon: Grid, permission: 'manage_ecosystem' },
       ],
     },
     {
       title: 'Operations & Users',
       items: [
-        { label: 'User Management', path: '/admin/users', icon: Users },
-        { label: 'Support Tickets', path: '/admin/support', icon: Headphones },
-        { label: 'Newsletter Subscribers', path: '/admin/subscribers', icon: Mail },
+        { label: 'User Management', path: '/admin/users', icon: Users, permission: 'manage_users' },
+        { label: 'Support Tickets', path: '/admin/support', icon: Headphones, permission: 'manage_support' },
+        { label: 'Newsletter Subscribers', path: '/admin/subscribers', icon: Mail, permission: 'view_subscribers' },
         { label: 'Role Permissions Matrix', path: '/admin/roles', icon: ShieldCheck },
-        { label: 'Audit Log Trail', path: '/admin/audit-logs', icon: ClipboardList },
+        { label: 'Audit Log Trail', path: '/admin/audit-logs', icon: ClipboardList, permission: 'view_audit_logs' },
         { label: 'System Settings', path: '/admin/settings', icon: Sliders },
       ],
     },
   ];
 
+  // Staff only see the pages their role may use. The server enforces the same list.
+  const visibleSections = navSections
+    .map((sec) => ({
+      ...sec,
+      items: sec.items.filter((item: { permission?: string }) => !item.permission || hasPermission(item.permission)),
+    }))
+    .filter((sec) => sec.items.length > 0);
+
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/admin');
   };
 
   const isActive = (path: string) => {
@@ -163,7 +181,7 @@ export const AdminLayout: React.FC = () => {
 
         {/* Menu sections: the only part of the sidebar that scrolls */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-1 space-y-5">
-            {navSections.map((sec) => (
+            {visibleSections.map((sec) => (
               <div key={sec.title} className="space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] px-3">
                   {sec.title}
@@ -266,7 +284,7 @@ export const AdminLayout: React.FC = () => {
             </div>
 
             <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-1 space-y-4">
-              {navSections.map((sec) => (
+              {visibleSections.map((sec) => (
                 <div key={sec.title} className="space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8] px-3">
                     {sec.title}

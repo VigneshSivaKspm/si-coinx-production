@@ -40,6 +40,7 @@ const RiskDisclosurePage = lazyPage(() => import('./pages/public/RiskDisclosureP
 
 // Auth Pages
 const LoginPage = lazyPage(() => import('./pages/auth/LoginPage'), 'LoginPage');
+const AdminLoginPage = lazyPage(() => import('./pages/auth/AdminLoginPage'), 'AdminLoginPage');
 const RegisterPage = lazyPage(() => import('./pages/auth/RegisterPage'), 'RegisterPage');
 const ForgotPasswordPage = lazyPage(() => import('./pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage');
 const ResetPasswordPage = lazyPage(() => import('./pages/auth/ResetPasswordPage'), 'ResetPasswordPage');
@@ -155,6 +156,9 @@ export const App: React.FC = () => {
           <Route path="settings" element={<S><SettingsPage /></S>} />
           <Route path="security" element={<S><SecurityPage /></S>} />
         </Route>
+
+        {/* Admin sign-in: standalone page, no public navbar/footer */}
+        <Route path="/admin/login" element={<S><AdminLoginPage /></S>} />
 
         {/* Administration Panel */}
         <Route path="/admin" element={<S><AdminLayout /></S>}>

@@ -132,6 +132,13 @@ export class PricingService {
 
     for (const change of dueChanges) {
       await prisma.$transaction(async (tx: any) => {
+        // Only one request may claim a due change; the others find it already done.
+        const claimed = await tx.scheduledPriceChange.updateMany({
+          where: { id: change.id, isExecuted: false, isCancelled: false },
+          data: { isExecuted: true, executedAt: now },
+        });
+        if (claimed.count === 0) return;
+
         await tx.priceObservation.create({
           data: {
             priceUsd: change.scheduledPriceUsd,
@@ -146,13 +153,6 @@ export class PricingService {
           },
         });
 
-        await tx.scheduledPriceChange.update({
-          where: { id: change.id },
-          data: {
-            isExecuted: true,
-            executedAt: now,
-          },
-        });
       });
     }
   }

@@ -88,6 +88,10 @@ async function loadProfile(fbUser: FirebaseUser): Promise<UserProfile> {
     snap = await getDoc(ref);
   }
   const d = snap.data() || {};
+  if (d.isBanned === true) {
+    await signOut(auth).catch(() => undefined);
+    throw new ApiError('This account has been suspended by system administration.', 'ACCOUNT_SUSPENDED', 403);
+  }
   return {
     id: fbUser.uid,
     email: d.email || fbUser.email || '',
@@ -147,6 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       profile = await loadProfile(cred.user);
       setUser(profile);
     } catch (err: any) {
+      if (err instanceof ApiError) throw err;
       throw toApiError(err, 'Login failed');
     }
     return { requireMfa: false, redirectTo: homePathForRole(profile.role) };

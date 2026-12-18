@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { prisma } from '../lib/prisma';
 import { PricingService } from '../lib/pricingService';
+import { currentAllocations } from '../lib/tokenomics';
 import { calculateUsdToSi, calculateSiToUsd, calculatorInputSchema } from '@sicoin/shared';
 
 export const coinRouter = Router();
@@ -140,9 +141,7 @@ coinRouter.post('/calculator', async (req: Request, res: Response, next: NextFun
  */
 coinRouter.get('/tokenomics', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const allocations = await prisma.tokenAllocation.findMany({
-      orderBy: { displayOrder: 'asc' },
-    });
+    const { rows: allocations } = await currentAllocations();
 
     const coin = await prisma.coinConfiguration.findFirst({
       where: { id: 'default-coin' },
@@ -159,7 +158,7 @@ coinRouter.get('/tokenomics', async (req: Request, res: Response, next: NextFunc
         circulatingSupply: coin?.circulatingSupply || '18500000',
         blockchainNetwork: coin?.blockchainNetwork || 'Ethereum (Planned ERC-20)',
         contractAddress: coin?.contractAddress || null,
-        allocations: allocations.map((a: any) => ({
+        allocations: allocations.map((a) => ({
           id: a.id,
           category: a.category,
           percentage: a.percentage,

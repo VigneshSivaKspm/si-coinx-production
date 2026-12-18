@@ -261,6 +261,10 @@ export const updateCoinRatesSchema = z.object({
   enableBuying: z.boolean().optional(),
   enableSelling: z.boolean().optional(),
   enableTransfers: z.boolean().optional(),
+  minBuyCoins: z.string().regex(/^\d+(\.\d+)?$/, 'Must be a valid number').optional(),
+  maxBuyCoins: z.string().regex(/^\d+(\.\d+)?$/, 'Must be a valid number').optional(),
+  minSellCoins: z.string().regex(/^\d+(\.\d+)?$/, 'Must be a valid number').optional(),
+  maxSellCoins: z.string().regex(/^\d+(\.\d+)?$/, 'Must be a valid number').optional(),
 });
 
 export const partnerDebitSchema = z.object({

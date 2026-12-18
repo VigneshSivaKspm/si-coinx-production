@@ -1232,6 +1232,16 @@ adminRouter.post(
         return msg;
       });
 
+      await prisma.notification.create({
+        data: {
+          userId: ticket.userId,
+          title: 'New reply on your support ticket',
+          message: `Support replied to "${ticket.subject}".`,
+          type: 'INFO',
+          linkUrl: `/dashboard/support/${ticket.id}`,
+        },
+      });
+
       await logAuditEvent({
         actorId: req.user!.id,
         actorEmail: req.user!.email,
@@ -1299,7 +1309,7 @@ adminRouter.get('/audit-logs', requirePermission('view_audit_logs'), async (req:
 /**
  * GET /api/v1/admin/subscribers
  */
-adminRouter.get('/subscribers', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/subscribers', requirePermission('view_subscribers'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const list = await prisma.newsletterSubscriber.findMany({
       orderBy: { subscribedAt: 'desc' },
@@ -1317,7 +1327,7 @@ adminRouter.get('/subscribers', async (req: Request, res: Response, next: NextFu
 /**
  * GET /api/v1/admin/kyc
  */
-adminRouter.get('/kyc', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/kyc', requirePermission('manage_kyc'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const status = req.query.status as string | undefined;
     const where: any = {};
@@ -1349,7 +1359,7 @@ adminRouter.get('/kyc', async (req: Request, res: Response, next: NextFunction) 
 /**
  * PATCH /api/v1/admin/kyc/:id/review
  */
-adminRouter.patch('/kyc/:id/review', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.patch('/kyc/:id/review', requirePermission('manage_kyc'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { status, rejectionReason } = reviewKycSchema.parse(req.body);
@@ -1411,7 +1421,7 @@ adminRouter.patch('/kyc/:id/review', async (req: Request, res: Response, next: N
 /**
  * GET /api/v1/admin/orders/buy
  */
-adminRouter.get('/orders/buy', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/orders/buy', requirePermission('manage_orders'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const orders = await prisma.buyOrder.findMany({
       include: {
@@ -1432,7 +1442,7 @@ adminRouter.get('/orders/buy', async (req: Request, res: Response, next: NextFun
 /**
  * GET /api/v1/admin/orders/sell
  */
-adminRouter.get('/orders/sell', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/orders/sell', requirePermission('manage_orders'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const orders = await prisma.sellOrder.findMany({
       include: {
@@ -1454,7 +1464,7 @@ adminRouter.get('/orders/sell', async (req: Request, res: Response, next: NextFu
  * PATCH /api/v1/admin/orders/sell/:id/settle
  * Approves and marks a sell request as settled with bank UTR number
  */
-adminRouter.patch('/orders/sell/:id/settle', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.patch('/orders/sell/:id/settle', requirePermission('manage_orders'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { settlementUtr } = adminSettleSellOrderSchema.parse(req.body);
@@ -1512,7 +1522,7 @@ adminRouter.patch('/orders/sell/:id/settle', async (req: Request, res: Response,
  * PATCH /api/v1/admin/orders/sell/:id/reject
  * Rejects sell order and refunds coins back to user
  */
-adminRouter.patch('/orders/sell/:id/reject', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.patch('/orders/sell/:id/reject', requirePermission('manage_orders'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { reason } = req.body;
@@ -1565,7 +1575,7 @@ adminRouter.patch('/orders/sell/:id/reject', async (req: Request, res: Response,
 /**
  * GET /api/v1/admin/wallets
  */
-adminRouter.get('/wallets', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/wallets', requirePermission('manage_wallets'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const search = req.query.search as string | undefined;
     const where: any = {};
@@ -1605,7 +1615,7 @@ adminRouter.get('/wallets', async (req: Request, res: Response, next: NextFuncti
  * PATCH /api/v1/admin/wallets/:id/adjust
  * Admin credit or debit manual adjustment with audit trail
  */
-adminRouter.patch('/admin-wallets/:id/adjust', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.patch('/admin-wallets/:id/adjust', requirePermission('manage_wallets'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { type, coinAmount, reason } = adminAdjustWalletSchema.parse({
@@ -1639,6 +1649,16 @@ adminRouter.patch('/admin-wallets/:id/adjust', async (req: Request, res: Respons
       });
     }
 
+    await prisma.notification.create({
+      data: {
+        userId: wallet.userId,
+        title: type === 'CREDIT' ? 'Coins added to your wallet' : 'Coins removed from your wallet',
+        message: `${coinAmount} SI was ${type === 'CREDIT' ? 'credited to' : 'debited from'} your wallet by an administrator. Reason: ${reason}`,
+        type: type === 'CREDIT' ? 'SUCCESS' : 'WARNING',
+        linkUrl: '/dashboard/transactions',
+      },
+    });
+
     await logAuditEvent({
       actorId: req.user!.id,
       actorEmail: req.user!.email,
@@ -1659,7 +1679,7 @@ adminRouter.patch('/admin-wallets/:id/adjust', async (req: Request, res: Respons
 /**
  * PATCH /api/v1/admin/wallets/:id/freeze
  */
-adminRouter.patch('/admin-wallets/:id/freeze', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.patch('/admin-wallets/:id/freeze', requirePermission('manage_wallets'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { isFrozen, reason } = adminFreezeWalletSchema.parse(req.body);
@@ -1668,6 +1688,18 @@ adminRouter.patch('/admin-wallets/:id/freeze', async (req: Request, res: Respons
       where: { id },
       data: { isFrozen },
       include: { user: true },
+    });
+
+    await prisma.notification.create({
+      data: {
+        userId: wallet.userId,
+        title: isFrozen ? 'Your wallet has been frozen' : 'Your wallet is active again',
+        message: isFrozen
+          ? `Your wallet was frozen by an administrator, so coins cannot be sent or sold. Reason: ${reason}`
+          : 'Your wallet was unfrozen by an administrator. You can use it again.',
+        type: isFrozen ? 'ALERT' : 'SUCCESS',
+        linkUrl: '/dashboard',
+      },
     });
 
     await logAuditEvent({
@@ -1694,7 +1726,7 @@ adminRouter.patch('/admin-wallets/:id/freeze', async (req: Request, res: Respons
 /**
  * GET /api/v1/admin/payments
  */
-adminRouter.get('/payments', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/payments', requirePermission('manage_payments'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const payments = await prisma.paymentRecord.findMany({
       include: {
@@ -1715,7 +1747,7 @@ adminRouter.get('/payments', async (req: Request, res: Response, next: NextFunct
 /**
  * POST /api/v1/admin/payments/:id/refund
  */
-adminRouter.post('/payments/:id/refund', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.post('/payments/:id/refund', requirePermission('manage_payments'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { refundReason } = adminRefundPaymentSchema.parse({
@@ -1791,24 +1823,42 @@ adminRouter.post('/payments/:id/refund', async (req: Request, res: Response, nex
 /**
  * PUT /api/v1/admin/coin/rates
  */
-adminRouter.put('/coin/rates', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.put('/coin/rates', requirePermission('manage_coin_config'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = updateCoinRatesSchema.parse(req.body);
 
-    const updated = await prisma.coinConfiguration.update({
-      where: { id: 'default-coin' },
-      data: {
-        buyPriceInr: data.buyPriceInr,
-        sellPriceInr: data.sellPriceInr,
-        inrPerUsd: data.inrPerUsd,
-        circulatingSupply: data.circulatingSupply,
-        totalSupply: data.totalSupply,
-        reserveSupply: data.reserveSupply,
-        enableBuying: data.enableBuying,
-        enableSelling: data.enableSelling,
-        enableTransfers: data.enableTransfers,
-      },
-    });
+    for (const [label, value] of [['Buy price', data.buyPriceInr], ['Sell price', data.sellPriceInr], ['INR per USD', data.inrPerUsd]] as const) {
+      if (new Decimal(value).lte(0)) {
+        return res.status(400).json({ success: false, error: { message: `${label} must be greater than zero.` } });
+      }
+    }
+    const current = await prisma.coinConfiguration.findFirst({ where: { id: 'default-coin' } });
+    const limit = (next: string | undefined, now: string | null | undefined, fallback: string) => next ?? now ?? fallback;
+    const limits = {
+      minBuyCoins: limit(data.minBuyCoins, current?.minBuyCoins, '1'),
+      maxBuyCoins: limit(data.maxBuyCoins, current?.maxBuyCoins, '100000'),
+      minSellCoins: limit(data.minSellCoins, current?.minSellCoins, '1'),
+      maxSellCoins: limit(data.maxSellCoins, current?.maxSellCoins, '50000'),
+    };
+    if (new Decimal(limits.minBuyCoins).gt(limits.maxBuyCoins) || new Decimal(limits.minSellCoins).gt(limits.maxSellCoins)) {
+      return res.status(400).json({ success: false, error: { message: 'A minimum limit cannot be higher than its maximum.' } });
+    }
+
+    const rateData = {
+      buyPriceInr: data.buyPriceInr,
+      sellPriceInr: data.sellPriceInr,
+      inrPerUsd: data.inrPerUsd,
+      circulatingSupply: data.circulatingSupply,
+      totalSupply: data.totalSupply,
+      reserveSupply: data.reserveSupply,
+      enableBuying: data.enableBuying,
+      enableSelling: data.enableSelling,
+      enableTransfers: data.enableTransfers,
+      ...limits,
+    };
+    const updated = current
+      ? await prisma.coinConfiguration.update({ where: { id: 'default-coin' }, data: rateData })
+      : await prisma.coinConfiguration.create({ data: { id: 'default-coin', ...rateData } });
 
     await logAuditEvent({
       actorId: req.user!.id,
@@ -1817,7 +1867,7 @@ adminRouter.put('/coin/rates', async (req: Request, res: Response, next: NextFun
       action: 'UPDATE_COIN_RATES',
       entityType: 'CoinConfiguration',
       entityId: 'default-coin',
-      details: data,
+      details: { before: current, after: updated },
       req,
     });
 
@@ -1834,7 +1884,7 @@ adminRouter.put('/coin/rates', async (req: Request, res: Response, next: NextFun
 /**
  * GET /api/v1/admin/reports/analytics
  */
-adminRouter.get('/reports/analytics', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/reports/analytics', requirePermission('view_analytics'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const [
       totalUsers,
@@ -1913,7 +1963,7 @@ adminRouter.get('/reports/analytics', async (req: Request, res: Response, next: 
 /**
  * GET /api/v1/admin/partners
  */
-adminRouter.get('/partners', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.get('/partners', requirePermission('manage_partners'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const partners = await prisma.ecosystemPartner.findMany({
       orderBy: { createdAt: 'desc' },
@@ -1927,7 +1977,7 @@ adminRouter.get('/partners', async (req: Request, res: Response, next: NextFunct
 /**
  * POST /api/v1/admin/partners
  */
-adminRouter.post('/partners', async (req: Request, res: Response, next: NextFunction) => {
+adminRouter.post('/partners', requirePermission('manage_partners'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { appName, slug, permissions, webhookUrl } = req.body;
     const apiKey = `pk_live_${slug}_${crypto.randomBytes(6).toString('hex')}`;
